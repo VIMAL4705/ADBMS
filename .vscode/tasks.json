@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run Railway app (project .venv)",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["${workspaceFolder}\\app.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Railway Website and MySQL",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\run-project.ps1\"",
+      "problemMatcher": []
+    }
+  ]
+}

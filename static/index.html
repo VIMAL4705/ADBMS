@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d2b">
+  <title>Tamil Nadu Rail Desk — Booking System</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Tamil Nadu Rail Desk home">
+      <span class="brand-mark" aria-hidden="true">↗</span>
+      <span><strong>Rail Desk</strong><small>TAMIL NADU · RAIL BOOKING</small></span>
+    </a>
+    <nav class="header-nav" aria-label="Main navigation">
+      <a href="#journey">Find a train</a>
+      <a href="#manage">Manage booking</a>
+      <a href="#acid-simulator">ACID Simulator</a>
+      <a href="#lock-simulator">Lock Simulator</a>
+      <a href="#account" id="account-nav">Login / Register</a>
+    </nav>
+    <div class="database-status"><span class="status-dot"></span><span id="db-status">Connecting to MySQL</span></div>
+  </header>
+
+  <main id="top">
+    <section class="manage-section account-section" id="account">
+      <div class="manage-copy"><p class="eyebrow"><span class="eyebrow-line"></span> MY RAIL ACCOUNT</p><h2 id="account-heading">Sign in or create an account</h2><p id="account-summary">Create an account to keep your booking history together.</p></div>
+      <div id="account-forms" class="account-forms">
+        <form id="login-form" class="account-form"><h3>Login</h3><label class="field"><span>EMAIL</span><input name="email" type="email" autocomplete="email" required></label><label class="field"><span>PASSWORD</span><input name="password" type="password" autocomplete="current-password" required></label><button class="light-button" type="submit">Login →</button></form>
+        <form id="register-form" class="account-form"><h3>Register</h3><label class="field"><span>FULL NAME</span><input name="full_name" maxlength="120" autocomplete="name" required></label><label class="field"><span>EMAIL</span><input name="email" type="email" autocomplete="email" required></label><label class="field"><span>PHONE</span><input name="phone" maxlength="20" autocomplete="tel"></label><label class="field"><span>PASSWORD (10+ CHARACTERS)</span><input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></label><button class="light-button" type="submit">Create account →</button></form>
+      </div>
+      <div id="account-feedback" class="lookup-feedback hidden" role="status" aria-live="polite"></div>
+      <div id="account-dashboard" class="hidden"><button id="account-logout" class="light-button" type="button">Logout</button><h3>Your bookings</h3><p id="account-booking-count"></p><div id="account-bookings"></div></div>
+    </section>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A DATABASE SYSTEMS MICRO PROJECT</p>
+        <h1>Plan the trip.<br><em>Protect the seat.</em></h1>
+      <p class="hero-description">Explore Tamil Nadu services, choose a train and seats, and receive your confirmed ticket from MySQL.</p>
+      <div class="hero-notes"><span>01 &nbsp; Search services</span><span>02 &nbsp; Choose your seats</span><span>03 &nbsp; Get your ticket</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="route-label route-label-top"><span class="route-dot"></span> CHENNAI</div>
+        <div class="route-track"><span class="track-line"></span><span class="train-glyph">▰</span><span class="track-station"></span></div>
+        <div class="route-label route-label-bottom"><span class="route-dot gold"></span> MADURAI</div>
+        <div class="ticket-stamp">TN<br><b>06</b></div>
+        <div class="hero-sun"></div>
+      </div>
+    </section>
+
+    <section class="booking-workspace" id="journey">
+      <div class="section-heading">
+        <div><p class="eyebrow dark"><span class="eyebrow-line"></span> YOUR JOURNEY</p><h2>Find a train</h2></div>
+        <p class="section-aside">Real service names · simulated availability</p>
+      </div>
+
+      <form id="search-form" class="search-form">
+        <label class="field"><span>BOARDING STATION</span><select id="from-station" name="from" required></select></label>
+        <button class="swap-button" id="swap-stations" type="button" aria-label="Swap stations">↔</button>
+        <label class="field"><span>DESTINATION</span><select id="to-station" name="to" required></select></label>
+        <label class="field date-field"><span>JOURNEY DATE</span><input id="journey-date" name="date" type="date" required></label>
+        <button class="primary-button search-button" type="submit"><span>Search trains</span><span aria-hidden="true">→</span></button>
+      </form>
+
+      <div class="sample-note"><span class="note-icon">i</span><span>Train names and endpoints are real; schedules, distances, and fares are coursework estimates.</span></div>
+
+      <div class="results-header">
+        <div><h3 id="results-title">Choose a route to get started</h3><p id="results-subtitle">A few sample services will appear here.</p></div>
+        <span class="result-count" id="result-count"></span>
+      </div>
+      <div id="search-message" class="message hidden" role="status"></div>
+      <div id="train-results" class="train-results" aria-live="polite"></div>
+
+      <section id="booking-panel" class="booking-panel hidden" aria-labelledby="booking-title">
+        <div class="panel-heading"><div><p class="eyebrow dark"><span class="eyebrow-line"></span> RESERVATION</p><h3 id="booking-title">Passenger details</h3></div><button id="close-booking" class="icon-button" type="button" aria-label="Close booking form">×</button></div>
+        <div id="selected-service" class="selected-service"></div>
+        <form id="booking-form" class="passenger-form">
+          <label class="field"><span>PASSENGERS</span><select id="passenger-count" name="passenger_count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <label class="field"><span>TRAVEL CLASS</span><select id="travel-class" name="class_code" required></select></label>
+          <div id="passenger-fields" class="passenger-list"></div>
+          <button id="confirm-booking" class="primary-button confirm-button" type="submit"><span>Confirm booking</span><span aria-hidden="true">→</span></button>
+        </form>
+        <div id="booking-feedback" class="booking-feedback hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="race-panel" class="race-panel hidden" aria-live="polite">
+        <div class="race-icon" aria-hidden="true">⇄</div><div><b>Shared-seat concurrency demo</b><p id="race-output"></p><div id="race-outcomes" class="race-outcomes"></div></div>
+        <button id="close-race" class="icon-button" type="button" aria-label="Close concurrency results">×</button>
+      </section>
+    </section>
+
+    <section class="manage-section" id="manage">
+      <div class="manage-copy"><p class="eyebrow"><span class="eyebrow-line"></span> PNR LOOKUP</p><h2>Manage a booking</h2><p>Enter a confirmed PNR to view or cancel the ticket.</p></div>
+      <form id="lookup-form" class="lookup-form"><label class="field"><span>BOOKING REFERENCE</span><input id="lookup-pnr" name="pnr" type="text" placeholder="e.g. TN4C9A17B2" autocomplete="off" required></label><button class="light-button" type="submit">Find booking <span aria-hidden="true">→</span></button></form>
+      <div id="lookup-feedback" class="lookup-feedback hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="acid-section" id="acid">
+      <div class="section-heading acid-heading"><div><p class="eyebrow dark"><span class="eyebrow-line"></span> WHAT THE PROJECT DEMONSTRATES</p><h2>Transactions you can see</h2></div><p class="section-aside">Every action updates the local database.</p></div>
+      <div class="acid-grid">
+        <article class="acid-card"><span class="acid-letter">A</span><div><h3>Atomicity</h3><p>Passenger details, confirmed booking, and seat assignments commit together. Failed database writes roll back.</p></div></article>
+        <article class="acid-card"><span class="acid-letter">C</span><div><h3>Consistency</h3><p>Foreign keys, status rules, and route checks keep each saved booking valid.</p></div></article>
+        <article class="acid-card"><span class="acid-letter">I</span><div><h3>Isolation</h3><p>Seat-row locks and segment overlap checks prevent simultaneous requests from holding the same seat.</p></div></article>
+        <article class="acid-card"><span class="acid-letter">D</span><div><h3>Durability</h3><p>Bookings, passenger details, and tickets remain in MySQL after the app restarts.</p></div></article>
+      </div>
+    </section>
+
+    <section class="acid-section simulator-section" id="acid-simulator">
+      <div class="section-heading acid-heading">
+        <div><p class="eyebrow dark"><span class="eyebrow-line"></span> ACID TRANSACTION MANAGEMENT SIMULATOR</p><h2>Run a transaction</h2></div>
+        <p class="section-aside">MySQL transactions · simulator data only</p>
+      </div>
+      <p class="simulator-note">These demonstrations use real MySQL transactions and locks, but write only to simulator tables. They never create, cancel, or alter real passenger bookings.</p>
+      <div class="sim-context">
+        <label class="field"><span>TRAIN SERVICE</span><select id="sim-train" required></select></label>
+        <label class="field"><span>JOURNEY DATE</span><input id="sim-date" type="date" required></label>
+        <label class="field"><span>TRAVEL CLASS</span><select id="sim-class" required></select></label>
+        <label class="field"><span>SEAT ROW</span><input id="sim-seat" type="text" maxlength="12" placeholder="First seat in class"></label>
+        <label class="field"><span>PASSENGER COUNT CHECK</span><input id="sim-passenger-count" type="number" min="1" max="6" value="1"></label>
+      </div>
+      <div class="acid-grid simulator-cards" id="acid-actions">
+        <article class="acid-card sim-card"><span class="acid-letter">A</span><div><h3>Atomicity</h3><p>Commit all demo stages or roll them all back.</p><button class="sim-button" data-acid="ATOMICITY">Execute Successful Transaction</button><button class="sim-button secondary" data-acid="ATOMICITY" data-failure="true">Simulate Transaction Failure</button></div></article>
+        <article class="acid-card sim-card"><span class="acid-letter">C</span><div><h3>Consistency</h3><p>Check passenger count, train and seat membership, and a unique seat constraint.</p><button class="sim-button" data-acid="CONSISTENCY">Run Consistency Check</button></div></article>
+        <article class="acid-card sim-card"><span class="acid-letter">I</span><div><h3>Isolation</h3><p>Two real MySQL connections contend for the same seat row.</p><button class="sim-button" data-acid="ISOLATION">Race Two Users for One Seat</button></div></article>
+        <article class="acid-card sim-card"><span class="acid-letter">D</span><div><h3>Durability</h3><p>Commit demo records, close the transaction, then read them from a fresh connection.</p><button class="sim-button" data-acid="DURABILITY">Commit and Verify Persistence</button></div></article>
+      </div>
+      <div id="acid-result" class="sim-result hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="acid-section simulator-section lock-section" id="lock-simulator">
+      <div class="section-heading acid-heading">
+        <div><p class="eyebrow dark"><span class="eyebrow-line"></span> DATABASE LOCK MANAGEMENT SIMULATOR</p><h2>Observe row locks</h2></div>
+        <p class="section-aside">InnoDB · separate database connections</p>
+      </div>
+      <div class="lock-actions" id="lock-actions">
+        <button class="sim-button" data-lock="SHARED">Shared lock · S</button>
+        <button class="sim-button" data-lock="EXCLUSIVE">Exclusive lock · X</button>
+        <button class="sim-button" data-lock="ROW_LEVEL">Independent row locks</button>
+        <button class="sim-button warning" data-lock="DEADLOCK">Deadlock demonstration</button>
+      </div>
+      <p class="simulator-note">Lock tests lock existing seat rows. The exclusive-lock demo also commits a separate simulator-only status record. Every lock is released at commit or rollback; live seat assignments are unchanged.</p>
+      <div id="lock-result" class="sim-result hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="acid-section simulator-section activity-section" id="transaction-activity">
+      <div class="section-heading acid-heading">
+        <div><p class="eyebrow dark"><span class="eyebrow-line"></span> LIVE TRANSACTION LOG</p><h2>Simulation activity</h2></div>
+        <button id="reset-simulations" class="sim-button secondary" type="button">Reset simulation data</button>
+      </div>
+      <div id="sim-summary" class="sim-summary"></div>
+      <div id="sim-charts" class="sim-charts"></div>
+      <div class="sim-table-wrap">
+        <table class="sim-table">
+          <thead><tr><th>Transaction ID</th><th>User</th><th>Operation</th><th>Lock Type</th><th>Status</th><th>Result</th></tr></thead>
+          <tbody id="sim-log-rows"><tr><td colspan="6">Loading simulation history…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>RAIL DESK <b>·</b> MICRO PROJECT 06</span><span>Coursework prototype · not an Indian Railways booking service</span></footer>
+</body>
+</html>
